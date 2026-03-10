@@ -6,6 +6,7 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -25,7 +26,9 @@ fun FormScreen(
     onCancel: () -> Unit
 ) {
     val currentUnit by viewModel.currentUnit.collectAsStateWithLifecycle()
-    val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
+
+    // Usamos isLoadingFlow para las motos
+    val isLoading by viewModel.isLoadingFlow.collectAsStateWithLifecycle()
 
     // 1. CARGA DE DATOS INICIAL
     LaunchedEffect(unitId) {
@@ -87,7 +90,8 @@ fun FormScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             if (isLoading) {
-                CircularProgressIndicator()
+                // Color amarillo MotoSurimbo para el loader
+                CircularProgressIndicator(color = Color(0xFFFBBF24))
             } else {
                 // CAMPO: Número económico
                 OutlinedTextField(
@@ -96,7 +100,11 @@ fun FormScreen(
                     label = { Text("Número Económico") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    isError = viewModel.unitNumberInput.isBlank()
+                    isError = viewModel.unitNumberInput.isBlank(),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = Color(0xFFFBBF24),
+                        focusedLabelColor = Color(0xFFFBBF24)
+                    )
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -108,7 +116,11 @@ fun FormScreen(
                     label = { Text("Nombre del Conductor") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    isError = viewModel.driverNameInput.isBlank()
+                    isError = viewModel.driverNameInput.isBlank(),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = Color(0xFFFBBF24),
+                        focusedLabelColor = Color(0xFFFBBF24)
+                    )
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -120,7 +132,11 @@ fun FormScreen(
                     label = { Text("Placas") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    isError = viewModel.licensePlateInput.isBlank()
+                    isError = viewModel.licensePlateInput.isBlank(),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = Color(0xFFFBBF24),
+                        focusedLabelColor = Color(0xFFFBBF24)
+                    )
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -144,12 +160,18 @@ fun FormScreen(
                     FilterChip(
                         selected = viewModel.statusInput == "Activo",
                         onClick = { viewModel.onStatusChange("Activo") },
-                        label = { Text("Activo") }
+                        label = { Text("Activo") },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = Color(0xFFFBBF24)
+                        )
                     )
                     FilterChip(
                         selected = viewModel.statusInput == "Mantenimiento",
                         onClick = { viewModel.onStatusChange("Mantenimiento") },
-                        label = { Text("Mantenimiento") }
+                        label = { Text("Mantenimiento") },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = Color(0xFFFBBF24)
+                        )
                     )
                 }
 
@@ -166,12 +188,18 @@ fun FormScreen(
                     FilterChip(
                         selected = viewModel.shiftInput == "Matutino",
                         onClick = { viewModel.onShiftChange("Matutino") },
-                        label = { Text("Matutino") }
+                        label = { Text("Matutino") },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = Color(0xFFFBBF24)
+                        )
                     )
                     FilterChip(
                         selected = viewModel.shiftInput == "Vespertino",
                         onClick = { viewModel.onShiftChange("Vespertino") },
-                        label = { Text("Vespertino") }
+                        label = { Text("Vespertino") },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = Color(0xFFFBBF24)
+                        )
                     )
                 }
             }

@@ -9,6 +9,8 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -26,8 +28,9 @@ fun DetailScreen(
     onBack: () -> Unit,
     onEdit: (Int) -> Unit
 ) {
-    val currentUnit by viewModel.currentUnit.collectAsState()
-    val isLoading by viewModel.isLoading.collectAsState()
+    val currentUnit by viewModel.currentUnit.collectAsStateWithLifecycle()
+
+    val isLoading by viewModel.isLoadingFlow.collectAsStateWithLifecycle()
 
     LaunchedEffect(unitId) {
         viewModel.loadUnitById(unitId)
@@ -39,7 +42,7 @@ fun DetailScreen(
             contentAlignment = Alignment.Center
         ) {
             if (isLoading) {
-                CircularProgressIndicator()
+                CircularProgressIndicator(color = Color(0xFFFBBF24))
             } else {
                 Text("Unidad no encontrada")
             }
@@ -78,7 +81,6 @@ fun DetailScreen(
                 .padding(paddingValues)
                 .padding(16.dp)
         ) {
-            // Header amarillo
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
@@ -104,7 +106,7 @@ fun DetailScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Información
+            // Información detallada
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp)
@@ -113,11 +115,11 @@ fun DetailScreen(
                     modifier = Modifier.padding(16.dp)
                 ) {
                     InfoRow("Número", unit.unitNumber)
-                    Divider(modifier = Modifier.padding(vertical = 8.dp))
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
                     InfoRow("Conductor", unit.driverName)
-                    Divider(modifier = Modifier.padding(vertical = 8.dp))
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
                     InfoRow("Placas", unit.licensePlate)
-                    Divider(modifier = Modifier.padding(vertical = 8.dp))
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -127,7 +129,7 @@ fun DetailScreen(
                         StatusBadge(status = unit.status)
                     }
 
-                    Divider(modifier = Modifier.padding(vertical = 8.dp))
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),

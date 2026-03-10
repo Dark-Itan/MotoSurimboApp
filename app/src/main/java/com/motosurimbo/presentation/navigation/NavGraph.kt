@@ -21,11 +21,10 @@ import com.motosurimbo.presentation.viewmodels.UnitViewModel
 fun NavGraph() {
     val navController = rememberNavController()
 
-    // 1. Creamos el Factory para el ViewModel porque tiene parámetros en el constructor
     val unitViewModel: UnitViewModel = viewModel(
         factory = object : ViewModelProvider.Factory {
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                val repository = UnitRepositoryImpl() // El repositorio que ya ajustamos
+                val repository = UnitRepositoryImpl()
                 return UnitViewModel(
                     GetUnitsUseCase(repository),
                     GetUnitByIdUseCase(repository),
@@ -41,18 +40,20 @@ fun NavGraph() {
         navController = navController,
         startDestination = "login"
     ) {
-        // Pantalla de Login
+        // PANTALLA DE LOGIN
         composable("login") {
             LoginScreen(
+                viewModel = unitViewModel,
                 onLoginSuccess = {
                     navController.navigate("home") {
+
                         popUpTo("login") { inclusive = true }
                     }
                 }
             )
         }
- 
-        // Pantalla Principal (Lista)
+
+        //  PANTALLA PRINCIPAL (LISTA)
         composable("home") {
             HomeScreen(
                 viewModel = unitViewModel,
@@ -61,11 +62,17 @@ fun NavGraph() {
                 },
                 onAddClick = {
                     navController.navigate("form?mode=add")
+                },
+                onLogout = {
+                    // Acción de cerrar sesión
+                    navController.navigate("login") {
+                        popUpTo("home") { inclusive = true }
+                    }
                 }
             )
         }
 
-        // Pantalla de Detalle
+        // --- PANTALLA DE DETALLE ---
         composable(
             route = "detail/{unitId}",
             arguments = listOf(navArgument("unitId") { type = NavType.IntType })
@@ -81,7 +88,7 @@ fun NavGraph() {
             )
         }
 
-        // Pantalla de Formulario (Modo dinámico: Add/Edit)
+        // --- PANTALLA DE FORMULARIO (MODO DINÁMICO) ---
         composable(
             route = "form?mode={mode}&unitId={unitId}",
             arguments = listOf(

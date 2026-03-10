@@ -13,16 +13,15 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.motosurimbo.presentation.viewmodels.UnitViewModel
 
 @Composable
 fun LoginScreen(
-    onLoginSuccess: () -> Unit
-) {
-    var username by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
-    var isLoading by remember { mutableStateOf(false) }
+    onLoginSuccess: () -> Unit,
 
+    viewModel: UnitViewModel = viewModel()
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -30,10 +29,8 @@ fun LoginScreen(
             .padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Espacio superior
         Spacer(modifier = Modifier.height(80.dp))
 
-        // Título "Bienvenido, Despachador"
         Text(
             text = "Bienvenido,",
             fontSize = 32.sp,
@@ -49,7 +46,6 @@ fun LoginScreen(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // Subtítulo
         Text(
             text = "Control de flota y choferes",
             fontSize = 14.sp,
@@ -58,10 +54,10 @@ fun LoginScreen(
 
         Spacer(modifier = Modifier.height(48.dp))
 
-        // Campo de usuario
+        // Campo de usuario conectado al UnitViewModel
         OutlinedTextField(
-            value = username,
-            onValueChange = { username = it },
+            value = viewModel.usernameInput,
+            onValueChange = { viewModel.onUsernameChange(it) },
             label = { Text("Usuario") },
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.medium,
@@ -73,10 +69,10 @@ fun LoginScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Campo de contraseña
+        // Campo de contraseña conectado al UnitViewModel
         OutlinedTextField(
-            value = password,
-            onValueChange = { password = it },
+            value = viewModel.passwordInput,
+            onValueChange = { viewModel.onPasswordChange(it) },
             label = { Text("Contraseña") },
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.medium,
@@ -90,10 +86,10 @@ fun LoginScreen(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        // Mensaje de error
-        if (errorMessage != null) {
+        // Mensaje de error desde el UnitViewModel
+        viewModel.errorMessage?.let { message ->
             Text(
-                text = errorMessage!!,
+                text = message,
                 color = Color.Red,
                 fontSize = 12.sp,
                 modifier = Modifier.padding(bottom = 8.dp)
@@ -103,15 +99,7 @@ fun LoginScreen(
         // Botón de login
         Button(
             onClick = {
-                isLoading = true
-                // Simulación de login (después conectaremos con ViewModel)
-                if (username == "base_central" && password == "1234") {
-                    errorMessage = null
-                    onLoginSuccess()
-                } else {
-                    errorMessage = "Usuario o contraseña incorrectos"
-                }
-                isLoading = false
+                viewModel.performLogin(onLoginSuccess)
             },
             modifier = Modifier
                 .fillMaxWidth()
@@ -119,9 +107,9 @@ fun LoginScreen(
             colors = ButtonDefaults.buttonColors(
                 containerColor = Color.Black
             ),
-            enabled = !isLoading
+            enabled = !viewModel.isLoading
         ) {
-            if (isLoading) {
+            if (viewModel.isLoading) {
                 CircularProgressIndicator(
                     color = Color(0xFFFBBF24),
                     modifier = Modifier.size(24.dp)

@@ -19,7 +19,7 @@ class UnitViewModel(
     private val deleteUnitUseCase: DeleteUnitUseCase
 ) : ViewModel() {
 
-    // Uso de StateFlow
+    // ESTADOS DE UNIDADES (MotoSurimbo)
     private val _units = MutableStateFlow<List<MotoUnit>>(emptyList())
     val units = _units.asStateFlow()
 
@@ -27,13 +27,12 @@ class UnitViewModel(
     val currentUnit = _currentUnit.asStateFlow()
 
     private val _isLoading = MutableStateFlow(false)
-    val isLoading = _isLoading.asStateFlow()
+    val isLoadingFlow = _isLoading.asStateFlow() // Para diferenciar del login
 
     private val _error = MutableStateFlow<String?>(null)
     val error = _error.asStateFlow()
 
-    // --- ESTADOS DEL FORMULARIO (Sustituyen a los 'remember' de la pantalla) ---
-    // Usamos mutableStateOf para que Compose detecte cambios directamente
+    // ESTADOS DEL FORMULARIO DE UNIDADES
     var unitNumberInput by mutableStateOf("")
         private set
     var driverNameInput by mutableStateOf("")
@@ -45,14 +44,43 @@ class UnitViewModel(
     var shiftInput by mutableStateOf("Matutino")
         private set
 
-    // Funciones para actualizar los estados desde la UI
+    // ESTADOS DEL LOGIN
+    var usernameInput by mutableStateOf("")
+        private set
+    var passwordInput by mutableStateOf("")
+        private set
+    var errorMessage by mutableStateOf<String?>(null)
+        private set
+    var isLoading by mutableStateOf(false)
+        private set
+
+    // Funciones del Login
+    fun onUsernameChange(newValue: String) {
+        usernameInput = newValue
+        errorMessage = null
+    }
+    fun onPasswordChange(newValue: String) {
+        passwordInput = newValue
+        errorMessage = null
+    }
+    fun performLogin(onLoginSuccess: () -> Unit) {
+        isLoading = true
+        if (usernameInput == "base_central" && passwordInput == "1234") {
+            errorMessage = null
+            onLoginSuccess()
+        } else {
+            errorMessage = "Usuario o contraseña incorrectos"
+        }
+        isLoading = false
+    }
+
+    // Funciones para actualizar unidades
     fun onUnitNumberChange(newValue: String) { unitNumberInput = newValue }
     fun onDriverNameChange(newValue: String) { driverNameInput = newValue }
     fun onLicensePlateChange(newValue: String) { licensePlateInput = newValue }
     fun onStatusChange(newValue: String) { statusInput = newValue }
     fun onShiftChange(newValue: String) { shiftInput = newValue }
 
-    // Carga los datos de una unidad en los campos de texto (para editar)
     fun setFields(unit: MotoUnit) {
         unitNumberInput = unit.unitNumber
         driverNameInput = unit.driverName
@@ -61,7 +89,6 @@ class UnitViewModel(
         shiftInput = unit.shift
     }
 
-    // Limpia el formulario (para agregar nueva unidad)
     fun resetForm() {
         unitNumberInput = ""
         driverNameInput = ""
@@ -70,7 +97,7 @@ class UnitViewModel(
         shiftInput = "Matutino"
     }
 
-    // --- LÓGICA DE NEGOCIO (CASOS DE USO) ---
+    // LÓGICA DE NEGOCIO
 
     fun loadUnits() {
         viewModelScope.launch {

@@ -8,7 +8,7 @@ import retrofit2.Retrofit
 
 object MotoSurimboProvider {
 
-    private const val BASE_URL = "http://10.0.2.2:8080/"
+    private const val BASE_URL = "http://34.231.101.185:8080/"
 
 
     private val json = Json {

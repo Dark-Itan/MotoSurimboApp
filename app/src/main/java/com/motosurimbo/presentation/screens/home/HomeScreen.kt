@@ -8,6 +8,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -23,10 +24,11 @@ import com.motosurimbo.presentation.viewmodels.UnitViewModel
 fun HomeScreen(
     viewModel: UnitViewModel,
     onUnitClick: (Int) -> Unit,
-    onAddClick: () -> Unit
+    onAddClick: () -> Unit,
+    onLogout: () -> Unit = {}
 ) {
     val units by viewModel.units.collectAsStateWithLifecycle()
-    val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
+    val isLoading by viewModel.isLoadingFlow.collectAsStateWithLifecycle()
     val error by viewModel.error.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
@@ -40,14 +42,16 @@ fun HomeScreen(
                     Text(
                         text = "UNIDADES",
                         fontSize = 20.sp,
-                        fontWeight = FontWeight.ExtraBold
+                        fontWeight = FontWeight.ExtraBold,
+                        color = Color(0xFF0F172A)
                     )
                 },
                 actions = {
-                    IconButton(onClick = {}) {
+                    IconButton(onClick = onLogout) {
                         Icon(
                             imageVector = Icons.Default.PowerSettingsNew,
-                            contentDescription = "Logout"
+                            contentDescription = "Cerrar Sesión",
+                            tint = Color.Red
                         )
                     }
                 }
@@ -73,7 +77,8 @@ fun HomeScreen(
         ) {
             if (isLoading && units.isEmpty()) {
                 CircularProgressIndicator(
-                    modifier = Modifier.align(Alignment.Center)
+                    modifier = Modifier.align(Alignment.Center),
+                    color = Color(0xFFFBBF24)
                 )
             } else if (error != null) {
                 Column(
@@ -83,17 +88,28 @@ fun HomeScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "Error: $error",
-                        color = Color.Red
+                        text = "Error al conectar con AWS: $error",
+                        color = Color.Red,
+                        fontWeight = FontWeight.Bold
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Button(onClick = { viewModel.loadUnits() }) {
-                        Text("Reintentar")
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Button(
+                        onClick = { viewModel.loadUnits() },
+                        colors = ButtonDefaults.buttonColors(containerColor = Color.Black)
+                    ) {
+                        Text("REINTENTAR", color = Color(0xFFFBBF24))
                     }
                 }
+            } else if (units.isEmpty()) {
+                Text(
+                    text = "No hay unidades registradas",
+                    modifier = Modifier.align(Alignment.Center),
+                    color = Color.Gray
+                )
             } else {
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(bottom = 80.dp)
                 ) {
                     items(units) { unit ->
                         UnitCard(
